@@ -1,0 +1,67 @@
+.PHONY: help test lint format desktop upload run repl reset clean
+
+# Project configuration
+PYTHON      ?= .venv/bin/python
+MPREMOTE    ?= mpremote
+PORT        ?= auto
+
+# Directories
+SRC_DIR     := src
+BUILD_DIR   := build
+
+# Default target
+.DEFAULT_GOAL := help
+
+help:
+	@echo "Christmas Ornament - Development Commands"
+	@echo
+	@echo "Development:"
+	@echo "  make test       Run automated tests"
+	@echo "  make lint       Check code with Ruff"
+	@echo "  make format     Format code with Ruff"
+	@echo "  make desktop    Run desktop simulator"
+	@echo
+	@echo "Hardware:"
+	@echo "  make upload     Copy application files to RP2350"
+	@echo "  make run        Execute application on RP2350"
+	@echo "  make repl       Open MicroPython REPL"
+	@echo "  make reset      Reset RP2350"
+	@echo
+	@echo "Maintenance:"
+	@echo "  make clean      Remove generated files"
+
+# Development
+
+test:
+	$(PYTHON) -m pytest
+
+lint:
+	.venv/bin/ruff check --fix .
+
+format:
+	.venv/bin/ruff check --fix .
+	.venv/bin/ruff format .
+
+desktop:
+	$(PYTHON) -m desktop.simulator
+
+# Hardware
+
+upload:
+	$(MPREMOTE) connect $(PORT) fs cp -r $(SRC_DIR)/* :
+
+run:
+	$(MPREMOTE) connect $(PORT) exec "import main"
+
+repl:
+	$(MPREMOTE) connect $(PORT) repl
+
+reset:
+	$(MPREMOTE) connect $(PORT) reset
+
+# Maintenance
+
+clean:
+	rm -rf $(BUILD_DIR) .pytest_cache .ruff_cache
+	find . -type d -name __pycache__ -prune -exec rm -rf {} +
+	find . -type f -name '*.pyc' -delete
