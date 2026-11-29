@@ -25,11 +25,16 @@ def repeat_on_exit(scroll):
     )
 
 
-display.add_scroll_text(
+# display.add_scroll_text(
+#     "Merry Christmas Animal, Grover, Bert, Ernie, Kermit, and Big Bird!",
+#     y=28,
+#     #on_last_char_enter=repeat_on_enter  # Continuous
+#     on_last_char_exit=repeat_on_exit   # Delayed
+# )
+
+display.add_wrapped_scroll_text(
     "Merry Christmas Animal, Grover, Bert, Ernie, Kermit, and Big Bird!",
-    y=28,
-    #on_last_char_enter=repeat_on_enter  # Continuous
-    on_last_char_exit=repeat_on_exit   # Delayed
+    y=48
 )
 
 while True:

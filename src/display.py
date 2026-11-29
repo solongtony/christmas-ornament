@@ -7,6 +7,7 @@ from src.config import (
     create_i2c
 )
 from src.scroll_text import ScrollText
+from src.wrapped_scroll_text import WrappedScrollText
 
 class Display:
 
@@ -30,14 +31,18 @@ class Display:
         )
 
         self.scroll_texts = []
+        self.wrapped_scroll_texts = []
+
 
     @property
     def width(self):
         return self.oled.width
 
+
     @property
     def height(self):
         return self.oled.height
+
 
     def add_scroll_text(
         self,
@@ -63,11 +68,25 @@ class Display:
         self.scroll_texts.append(scroll)
         return scroll
 
+
+    def add_wrapped_scroll_text(self, text, y=None):
+        if y is None:
+            y = self.height
+
+        scroll = WrappedScrollText(
+            text,
+            self.width,
+            y
+        )
+
+        self.wrapped_scroll_texts.append(scroll)
+        return scroll
+
+
     def update(self):
         self.oled.fill(0)
 
-        # Process the objects that existed at the start of this update.
-        # Objects created by callbacks will be processed next update.
+        # Update horizontal scrolling text.
         current = self.scroll_texts
         self.scroll_texts = []
 
@@ -81,5 +100,16 @@ class Display:
                     scroll.y
                 )
                 self.scroll_texts.append(scroll)
+
+        # Update vertical scrolling wrapped text.
+        current = self.wrapped_scroll_texts
+        self.wrapped_scroll_texts = []
+
+        for scroll in current:
+            scroll.update(self.height)
+
+            if not scroll.finished:
+                scroll.draw(self.oled)
+                self.wrapped_scroll_texts.append(scroll)
 
         self.oled.show()
