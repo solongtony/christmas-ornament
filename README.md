@@ -1,48 +1,208 @@
+# Christmas Ornament
 
-# SSD1306 Project
+A small MicroPython project for an RP2350-based Christmas ornament with an SSD1306 OLED display.
 
-A basic MicroPython app to use the SSD1306 display from an RP2350-Zero.
+The project is also a learning exercise in building a reusable, hardware-independent graphics and UI architecture. The application is designed to run both on the microcontroller and in a desktop simulator, allowing most development to happen without connecting to the hardware.
 
-## Dependencies
+## Project Goals
 
-mpremote - a MicroPython tool.
+The immediate goal is a simple animated Christmas ornament. The broader goals are to:
 
-### MicroPython Firmware
+- Develop a clean, maintainable application architecture for MicroPython.
+- Separate application logic and UI composition from hardware-specific display code.
+- Support desktop development and simulation alongside the physical device.
+- Establish graphics and UI abstractions that could eventually be reused in other embedded projects.
+- Keep the implementation small and understandable, adding abstractions only when they become useful.
 
-See https://docs.waveshare.com/Raspberry-Pi-Pico-MicroPython-Tutorial/
+This is intentionally not a general-purpose UI framework. The architecture should be capable of growing, but the project will implement only what the application currently needs.
 
-The board uses the Waveshare RP2350A MicroPython firmware:
-https://files.waveshare.com/wiki/RP2350-Plus/WAVESHARE-RP2350A-Board.zip
+## Architecture
 
-- Firmware: `WAVESHARE-RP2350A-20260609-v1.29.0-4MB.uf2`
-- MicroPython: `v1.29.0-preview.349.gaf38ee165f.dirty`
-- Target: Waveshare RP2350A Board
-- Flash configuration: 4 MB
+The application is organized into several layers:
 
-The firmware UF2 is available from Waveshare's RP2350A firmware package.
+| Package | Responsibility |
+|---|---|
+| `app/` | Application logic and orchestration |
+| `ui/` | Screens and UI composition |
+| `graphics/` | Hardware-independent graphics interfaces and font support |
+| `drivers/` | Microcontroller-specific hardware drivers |
+| `desktop/` | Desktop implementations and simulator |
+| `assets/` | Fonts and other application assets |
+| `tools/` | Development utilities |
+| `tests/` | Automated tests |
 
-To install:
+### Desktop and MCU environments
 
-1. Disconnect the board.
-2. Hold the BOOT button while connecting USB.
-3. Wait for the RP2350 mass-storage drive to appear.
-4. Copy the UF2 firmware file to that drive.
-5. Wait for the board to reboot.
+The application is designed to be independent of its execution environment.
 
-The firmware provides a USB serial REPL accessible through `mpremote`:
+The desktop simulator uses Pygame to provide a window and implement the graphics interface. The MCU environment will use an SSD1306 display driver to provide the corresponding hardware implementation.
+
+Both environments supply a Canvas implementation to the application:
+
+```text
+       Desktop environment          MCU environment
+               |                           |
+          DesktopCanvas               SSD1306Canvas
+               |                           |
+               +-------------+-------------+
+                             |
+                           Canvas
+                             |
+                            UI
+                             |
+                         Application
+```
+
+The application and UI should not need to know whether drawing operations ultimately go to a Pygame window or a physical display.
+
+The desktop implementation is currently working. The MCU entry point and hardware-specific Canvas integration are still under development.
+
+## Development Setup
+
+Development is intended to take place on a Linux desktop, with Python and a virtual environment.
+
+### Prerequisites
+
+- Python 3
+- `venv` support
+- GNU Make
+- Git
+
+Install the system dependencies if necessary. On Debian based distros (Ubuntu):
+
+```bash
+sudo apt install python3 python3-venv make git
+```
+
+### Create the virtual environment
+
+From the project root:
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+```
+
+Install the project dependencies:
+
+```bash
+python -m pip install --upgrade pip
+python -m pip install -r requirements-dev.txt
+```
+
+The development requirements include the application dependencies and development tools.
+
+The virtual environment is local to the development machine and should not be committed to the repository.
+
+## Development Commands
+
+The project uses Make to provide a consistent interface for common development tasks.
+
+Run:
+
+```bash
+make help
+```
+
+to see the available commands.
+
+### Linting
+
+Check the code with Ruff:
+
+```bash
+make lint
+```
+
+The lint target automatically applies fixes for violations Ruff can safely correct, such as import ordering and unused imports.
+
+Review the resulting changes before committing them.
+
+### Formatting
+
+Format the Python source with Ruff:
+
+```bash
+make format
+```
+
+Linting and formatting are separate operations: linting checks code quality and applies safe fixes, while formatting standardizes code layout.
+
+### Testing
+
+Run automated tests with pytest:
+
+```bash
+make test
+```
+
+The project currently has no automated unit tests. This command is provided as the standard test entry point as tests are added.
+
+### Desktop Simulator
+
+Run the desktop version:
+
+```bash
+make desktop
+```
+
+The simulator uses Pygame to display the application in a desktop window. It is intended to provide a convenient development and debugging environment without requiring the physical device.
+
+The desktop simulator and MCU application use the same application and UI code.
+
+## Microcontroller Development
+
+The target hardware is an RP2350-based development board running MicroPython, with an SSD1306 OLED display.
+
+The MCU entry point is `main.py`. MicroPython executes this file automatically when it starts, provided the file is located at the root of the device filesystem.
+
+The intended startup sequence is:
+
+1. Initialize the hardware display.
+2. Create the hardware-specific Canvas implementation.
+3. Construct the application using that Canvas.
+4. Start the application.
+
+The SSD1306 driver includes modified I2C transfer handling to send framebuffer data in chunks, avoiding transfer timeouts with the display.
+
+The MCU-specific Canvas implementation and complete deployment workflow are still in progress.
+
+### Connecting to the device
+
+The project uses `mpremote` for MicroPython device interaction. It is installed separately from the desktop Python virtual environment.
+
+Open a REPL:
+
+```bash
+mpremote connect auto repl
+```
+
+If necessary, specify the serial port explicitly:
 
 ```bash
 mpremote connect /dev/ttyACM0 repl
 ```
 
-## SSD1306 Driver
+## Design Principles
 
-Based on the SSD1306 MicroPython driver from
-[micropython-lib](https://github.com/micropython/micropython-lib).
+A few principles guide the implementation:
 
-Original source:
-https://github.com/micropython/micropython-lib/blob/master/micropython/drivers/display/ssd1306/ssd1306.py
+**Separate application logic from hardware.** Application code should depend on graphics and UI abstractions, not directly on display drivers or hardware interfaces.
 
-Local modifications:
-- Changed I2C framebuffer transfers to use 16-byte chunks
-  to avoid I2C transfer timeouts on the RP2350.
+**Keep the desktop simulator useful.** The desktop environment should run the same application code as the MCU, making it possible to develop and debug without repeatedly flashing the device.
+
+**Keep hardware details in drivers.** Display-specific details such as I2C communication, framebuffer storage, and transfer chunking belong in the hardware driver, not in the application or UI.
+
+**Prefer small abstractions.** Interfaces should represent capabilities the application actually uses. Avoid building a framework before there is a need for one.
+
+**Preserve room to grow.** Concepts such as widgets, layouts, input events, windows, and themes may become useful as the project evolves. They are not prerequisites for the initial ornament.
+
+## License
+
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](https://polyformproject.org/licenses/noncommercial/1.0.0/).
+
+PolyForm Noncommercial is a source-available software license that permits personal, educational, and other qualifying noncommercial use, modification, and redistribution. Commercial use requires separate permission from the copyright holder.
+
+Unlike common open-source licenses such as MIT and Apache 2.0, PolyForm Noncommercial does not permit commercial use. It is not an OSI-approved open-source license.
+
+See the [full license text](https://polyformproject.org/licenses/noncommercial/1.0.0/) for the complete terms.
