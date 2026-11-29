@@ -39,7 +39,6 @@ lint:
 	.venv/bin/ruff check --fix .
 
 format:
-	.venv/bin/ruff check --fix .
 	.venv/bin/ruff format .
 
 desktop:
@@ -48,7 +47,7 @@ desktop:
 # Hardware
 
 upload:
-	$(MPREMOTE) connect $(PORT) fs cp -r $(SRC_DIR)/* :
+	$(MPREMOTE) connect $(PORT) fs cp main.py :
 
 run:
 	$(MPREMOTE) connect $(PORT) exec "import main"
