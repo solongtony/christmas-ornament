@@ -8,6 +8,7 @@ from src.wrapped_scroll_text import WrappedScrollText
 display = Display()
 delay_ms = 20
 
+
 def randRow():
     return random.randint(0, display.height // 8 - 1) * 8
 
@@ -29,10 +30,11 @@ def repeat_on_exit(scroll):
     display.add(
         ScrollText(
             scroll.text,
-            x=display.width,                        # Start at right edge of screen.
-            y=randRow(),                            # Pick a random row.
-            on_last_char_exit=repeat_on_line_exit   # Delayed, then scroll the other way!
-    ))
+            x=display.width,  # Start at right edge of screen.
+            y=randRow(),  # Pick a random row.
+            on_last_char_exit=repeat_on_line_exit,  # Delayed, then scroll the other way!
+        )
+    )
 
 
 # Continuously repeat vertically scrolling, wrapped lines of text.
@@ -45,6 +47,7 @@ def repeat_on_exit(scroll):
 #             on_last_line_enter=repeat_on_enter   # Continuous Loop
 #     ))
 
+
 def repeat_on_line_exit(scroll):
     global delay_ms
     delay_ms = 20
@@ -52,9 +55,11 @@ def repeat_on_line_exit(scroll):
         WrappedScrollText(
             scroll.text,
             width=display.width,
-            y=display.height,                   # Start at the bottom of the screen.
-            on_last_line_exit=repeat_on_exit    # Delayed, then scroll the other way!
-    ))
+            y=display.height,  # Start at the bottom of the screen.
+            on_last_line_exit=repeat_on_exit,  # Delayed, then scroll the other way!
+        )
+    )
+
 
 # display.add(
 #     ScrollText(
@@ -69,8 +74,9 @@ display.add(
         "Merry Christmas Animal, Grover, Bert, Ernie, Kermit, and Big Bird!",
         width=display.width,
         y=display.height,
-        on_last_line_exit=repeat_on_exit
-))
+        on_last_line_exit=repeat_on_exit,
+    )
+)
 
 while True:
     display.update()

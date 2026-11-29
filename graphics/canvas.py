@@ -1,5 +1,4 @@
 class Canvas:
-
     def fill(self, color):
         """Fill the entire drawing surface."""
         raise NotImplementedError

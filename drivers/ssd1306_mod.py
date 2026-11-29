@@ -111,7 +111,9 @@ class SSD1306(framebuf.FrameBuffer):
 
 class SSD1306_I2C(SSD1306):
     # EDIT: added an optional chunk_size
-    def __init__(self, width, height, i2c, addr=0x3C, external_vcc=False, chunk_size=16):
+    def __init__(
+        self, width, height, i2c, addr=0x3C, external_vcc=False, chunk_size=16
+    ):
         self.i2c = i2c
         self.addr = addr
         self.chunk_size = chunk_size
@@ -128,7 +130,7 @@ class SSD1306_I2C(SSD1306):
         # EDIT: This function modified to send data in chunks, instead of sending all the data at once.
         # Sending all the data at once was timing out.
         for i in range(0, len(buf), self.chunk_size):
-            chunk = buf[i:i + self.chunk_size]
+            chunk = buf[i : i + self.chunk_size]
             self.i2c.writeto(self.addr, b"\x40" + chunk)
 
 

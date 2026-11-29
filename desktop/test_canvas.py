@@ -5,7 +5,6 @@ from ui.screen import Screen
 
 
 class TestScreen(Screen):
-
     def render(self, canvas):
         canvas.fill(0)
         canvas.rect(10, 10, 300, 460, 1, fill=False)
