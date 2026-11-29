@@ -30,8 +30,7 @@ class Display:
             chunk_size=I2C_CHUNK_SIZE
         )
 
-        self.scroll_texts = []
-        self.wrapped_scroll_texts = []
+        self.scroll_objects = []
 
 
     @property
@@ -44,72 +43,25 @@ class Display:
         return self.oled.height
 
 
-    def add_scroll_text(
-        self,
-        text,
-        y=28,
-        x=None,
-        speed=1,
-        on_last_char_enter=None,
-        on_last_char_exit=None
-    ):
-        if x is None:
-            x = self.width
-
-        scroll = ScrollText(
-            text,
-            x,
-            y,
-            speed,
-            on_last_char_enter,
-            on_last_char_exit
-        )
-
-        self.scroll_texts.append(scroll)
-        return scroll
-
-
-    def add_wrapped_scroll_text(self, text, y=None):
-        if y is None:
-            y = self.height
-
-        scroll = WrappedScrollText(
-            text,
-            self.width,
-            y
-        )
-
-        self.wrapped_scroll_texts.append(scroll)
-        return scroll
+    def add(self, scroll):
+        """Returns the display for fluent chaining."""
+        print(scroll)
+        if not scroll.finished:
+            self.scroll_objects.append(scroll)
+        return self
 
 
     def update(self):
         self.oled.fill(0)
 
-        # Update horizontal scrolling text.
-        current = self.scroll_texts
-        self.scroll_texts = []
+        current = self.scroll_objects
+        self.scroll_objects = []
 
-        for scroll in current:
-            scroll.update(self.width)
+        for obj in current:
+            obj.update(self.width, self.height)
 
-            if not scroll.finished:
-                self.oled.text(
-                    scroll.text,
-                    scroll.x,
-                    scroll.y
-                )
-                self.scroll_texts.append(scroll)
-
-        # Update vertical scrolling wrapped text.
-        current = self.wrapped_scroll_texts
-        self.wrapped_scroll_texts = []
-
-        for scroll in current:
-            scroll.update(self.height)
-
-            if not scroll.finished:
-                scroll.draw(self.oled)
-                self.wrapped_scroll_texts.append(scroll)
+            if not obj.finished:
+                obj.draw(self.oled)
+                self.scroll_objects.append(obj)
 
         self.oled.show()

@@ -13,6 +13,10 @@ class MockOLED:
 
 
 class TestWrappedScrollText(unittest.TestCase):
+    def setUp(self):
+        self.d_width = 128
+        self.d_height = 64
+
 
     def test_initial_state(self):
         scroll = WrappedScrollText(
@@ -78,7 +82,7 @@ class TestWrappedScrollText(unittest.TestCase):
             y=64
         )
 
-        scroll.update(64)
+        scroll.update(self.d_width, self.d_height)
 
         self.assertEqual(scroll.y, 63)
 
@@ -90,11 +94,11 @@ class TestWrappedScrollText(unittest.TestCase):
         )
 
         for _ in range(7):
-            scroll.update(64)
+            scroll.update(self.d_width, self.d_height)
 
         self.assertFalse(scroll.finished)
 
-        scroll.update(64)
+        scroll.update(self.d_width, self.d_height)
 
         self.assertTrue(scroll.finished)
         self.assertEqual(scroll.y, -8)
@@ -111,7 +115,7 @@ class TestWrappedScrollText(unittest.TestCase):
         updates = 0
 
         while not scroll.finished:
-            scroll.update(64)
+            scroll.update(self.d_width, self.d_height)
             updates += 1
 
         self.assertEqual(scroll.y, -scroll.height)
@@ -144,7 +148,7 @@ class TestWrappedScrollText(unittest.TestCase):
             y=10
         )
 
-        scroll.update(64)
+        scroll.update(self.d_width, self.d_height)
 
         oled = MockOLED()
         scroll.draw(oled)
@@ -153,6 +157,52 @@ class TestWrappedScrollText(unittest.TestCase):
             oled.drawn_text,
             [("Hello", 0, 9)]
         )
+
+
+    def test_last_line_enter_callback(self):
+        events = []
+
+        def on_enter(scroll):
+            events.append(scroll)
+
+        scroll = WrappedScrollText(
+            "Hello",
+            width=128,
+            y=64,
+            on_last_line_enter=on_enter
+        )
+
+        scroll.update(self.d_width, self.d_height)
+
+        self.assertTrue(scroll.last_line_entered)
+        self.assertEqual(len(events), 1)
+        self.assertIs(events[0], scroll)
+
+        # Must not fire again.
+        scroll.update(self.d_width, self.d_height)
+        self.assertEqual(len(events), 1)
+
+
+    def test_last_line_exit_callback(self):
+        events = []
+
+        def on_exit(scroll):
+            events.append(scroll)
+
+        scroll = WrappedScrollText(
+            "Hello",
+            width=128,
+            y=0,
+            on_last_line_exit=on_exit
+        )
+
+        for _ in range(8):
+            scroll.update(self.d_width, self.d_height)
+
+        self.assertTrue(scroll.finished)
+        self.assertTrue(scroll.last_line_exited)
+        self.assertEqual(len(events), 1)
+        self.assertIs(events[0], scroll)
 
 
 if __name__ == "__main__":

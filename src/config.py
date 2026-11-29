@@ -10,8 +10,9 @@ I2C_ID = 0
 I2C_SDA_PIN = 4
 I2C_SCL_PIN = 5
 I2C_FREQUENCY = 400_000
+
 # EDIT: The chunk size is a local customization
-I2C_CHUNK_SIZE = 64
+I2C_CHUNK_SIZE = 128
 
 def create_i2c():
     return I2C(
