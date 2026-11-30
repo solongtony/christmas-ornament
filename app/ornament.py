@@ -1,19 +1,41 @@
+from ui.border import AnimatedInsetBorder
+from ui.component import DynamicComponent
 from ui.screen import Screen
 
 
 class OrnamentScreen(Screen):
-    def render(self, canvas):
-        canvas.fill(0)
-        canvas.rect(10, 10, 300, 460, 1, fill=False)
-        canvas.text("Merry Christmas", 20, 30)
-        canvas.text("2026", 130, 80)
-        canvas.present()
+    """The physical screen is 128x64"""
 
-
-class Ornament:
     def __init__(self, canvas):
+        super().__init__(canvas)
         self.canvas = canvas
-        self.screen = OrnamentScreen()
+        self.add(
+            AnimatedInsetBorder(
+                canvas,
+                width=128,
+                height=64,
+                min_inset=2,
+                max_inset=4,
+                interval_ms=500,
+            )
+        )
 
-    def run(self):
-        self.screen.render(self.canvas)
+    def render(self):
+        # Border at 4th pixel top and bottom consumes one row of text.
+        # canvas.rect(x=3, y=3, width=120, height=56, color=1, fill=False)
+        super().render()
+
+        self.canvas.text("Merry Christmas", 20, 2 * 8 + 4)
+        self.canvas.text("2026", 60, 4 * 8 + 4)
+        self.canvas.present()
+
+
+class Ornament(DynamicComponent):
+    def __init__(self, canvas):
+        self.screen = OrnamentScreen(canvas)
+
+    def update(self, elapsed_ms):
+        self.screen.update(elapsed_ms)
+
+    def render(self):
+        self.screen.render()

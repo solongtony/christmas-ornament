@@ -1,4 +1,28 @@
+from ui.component import DynamicComponent
+
+
 class Screen:
-    def render(self, canvas):
-        """Render this screen onto the supplied canvas."""
-        raise NotImplementedError
+    """For now Screen is the only Component container"""
+
+    def __init__(self, canvas):
+        self.canvas = canvas
+        self.components = []
+        self.dynamic_components = []
+
+    def add(self, component):
+        self.components.append(component)
+
+        if isinstance(component, DynamicComponent):
+            self.dynamic_components.append(component)
+
+    def update(self, elapsed_ms):
+        for component in self.dynamic_components:
+            component.update(elapsed_ms)
+
+    def render(self):
+        self.canvas.fill(0)
+
+        for component in self.components:
+            component.render()
+
+        self.canvas.present()
