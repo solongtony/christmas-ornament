@@ -14,8 +14,8 @@ class OrnamentScreen(Screen):
                 canvas,
                 width=128,
                 height=64,
-                min_inset=2,
-                max_inset=4,
+                min_inset=0,
+                max_inset=1,
                 interval_ms=500,
             )
         )
@@ -25,8 +25,8 @@ class OrnamentScreen(Screen):
         # canvas.rect(x=3, y=3, width=120, height=56, color=1, fill=False)
         super().render()
 
-        self.canvas.text("Merry Christmas", 20, 2 * 8 + 4)
-        self.canvas.text("2026", 60, 4 * 8 + 4)
+        self.canvas.text("Merry Christmas", 4, 2 * 8 + 4)
+        self.canvas.text("2026", 44, 4 * 8 + 4)
         self.canvas.present()
 
 
@@ -35,7 +35,7 @@ class Ornament(DynamicComponent):
         self.screen = OrnamentScreen(canvas)
 
     def update(self, elapsed_ms):
-        self.screen.update(elapsed_ms)
+        return self.screen.update(elapsed_ms)
 
     def render(self):
         self.screen.render()

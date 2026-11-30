@@ -16,13 +16,16 @@ class Screen:
             self.dynamic_components.append(component)
 
     def update(self, elapsed_ms):
+        changed = False
+
         for component in self.dynamic_components:
-            component.update(elapsed_ms)
+            if component.update(elapsed_ms):
+                changed = True
+
+        return changed
 
     def render(self):
         self.canvas.fill(0)
 
         for component in self.components:
             component.render()
-
-        self.canvas.present()

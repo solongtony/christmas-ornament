@@ -32,3 +32,6 @@ class AnimatedInsetBorder(DynamicComponent):
             self.inset = (
                 self.max_inset if self.inset == self.min_inset else self.min_inset
             )
+            return True
+
+        return False
