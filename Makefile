@@ -46,8 +46,14 @@ desktop:
 
 # Hardware
 
-upload:
-	$(MPREMOTE) connect $(PORT) fs cp main.py :
+# The list of needed files will be changing as the app is developed.
+# Will figure out what to upload later. For now, use the mount command.
+# upload:
+# 	$(MPREMOTE) connect $(PORT) fs cp main.py :
+
+mount:
+	# Mount the project, then use `make run`
+	$(MPREMOTE) mount .
 
 run:
 	$(MPREMOTE) connect $(PORT) exec "import main"
