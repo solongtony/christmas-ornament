@@ -1,10 +1,11 @@
 """Scenes for the Hanukkah portion of the ornament."""
 
+from app.constants import DISPLAY_CENTER_X, DISPLAY_MARGIN
 from app.text_assets import read_lines
 from graphics.fonts.generated.cormorant_garamond.regular.size_12 import (
     font as garamond,
 )
-from graphics.fonts.generated.lobster.size_16 import font as lobster
+from graphics.fonts.generated.lobster.size_18 import font as lobster
 from ui.animation import AnimatedComponent, Move, Scale
 from ui.drawing import Drawing
 from ui.scene import Scene
@@ -14,12 +15,15 @@ from ui.text import RandomText, Text
 class StarOfDavidScene(Scene):
     """Show the star, then shrink and expand it to lead into the next scene."""
 
+    DURATION_MS = 6000
+    SCALE_KEYFRAMES = ((0, 1.0), (2000, 1.0), (2300, 0.9), (6000, 5.0))
+
     def __init__(self):
-        super().__init__(duration_ms=5000)
+        super().__init__(duration_ms=self.DURATION_MS)
         self.add(
             AnimatedComponent(
                 Drawing(self._draw_star),
-                Scale(((0, 1.0), (2000, 1.0), (2300, 0.9), (5000, 3.0))),
+                Scale(self.SCALE_KEYFRAMES),
             )
         )
 
@@ -63,17 +67,38 @@ class StarOfDavidScene(Scene):
 class HanukkahScene(Scene):
     """Show a greeting and scroll one random Hanukkah message left."""
 
+    DURATION_MS = 10000
+    MESSAGE_ANIMATION_MS = 8000
+    STILL_DELAY_MS = 2000
+    GREETING_Y = 10
+    MESSAGE_Y = 40
+    MESSAGE_EXIT_X = -260
+
     def __init__(self):
         messages = read_lines("assets/text/hanukkah_messages.txt")
-        super().__init__(duration_ms=10000)
-        self.add(Text("Happy Hanukkah!", 64, 10, font=lobster, align="center"))
+        super().__init__(duration_ms=self.DURATION_MS)
+        self.add(
+            Text(
+                "Happy Hanukkah!",
+                DISPLAY_CENTER_X,
+                self.GREETING_Y,
+                font=lobster,
+                align="center",
+            )
+        )
         self.add(
             AnimatedComponent(
-                RandomText(messages, 4, 40, font=garamond, align="left"),
+                RandomText(
+                    messages,
+                    DISPLAY_MARGIN,
+                    self.MESSAGE_Y,
+                    font=garamond,
+                    align="left",
+                ),
                 Move(
-                    to_x=-260,
-                    duration_ms=8000,
-                    delay_ms=2000,
+                    to_x=self.MESSAGE_EXIT_X,
+                    duration_ms=self.MESSAGE_ANIMATION_MS,
+                    delay_ms=self.STILL_DELAY_MS,
                     easing="linear",
                 ),
             )

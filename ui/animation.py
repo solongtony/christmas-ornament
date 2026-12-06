@@ -1,6 +1,36 @@
 from ui.component import Component, DynamicComponent
 
 
+def linear(progress):
+    """Return progress unchanged for constant-rate motion."""
+    return progress
+
+
+def ease_in(progress):
+    """Start slowly and accelerate toward the end of an animation."""
+    return progress * progress
+
+
+def ease_out(progress):
+    """Start quickly and decelerate toward the end of an animation."""
+    return 1 - (1 - progress) * (1 - progress)
+
+
+def ease_in_out(progress):
+    """Start and finish slowly, with the fastest motion near the midpoint."""
+    if progress < 0.5:
+        return 2 * progress * progress
+    return 1 - ((-2 * progress + 2) ** 2) / 2
+
+
+EASING_FUNCTIONS = {
+    "linear": linear,
+    "ease_in": ease_in,
+    "ease_out": ease_out,
+    "ease_in_out": ease_in_out,
+}
+
+
 class Move:
     """Move a component between Canvas offsets over time."""
 
@@ -20,7 +50,7 @@ class Move:
             raise ValueError("duration_ms must be positive")
         if delay_ms < 0:
             raise ValueError("delay_ms cannot be negative")
-        if easing not in ("linear", "ease_in", "ease_out", "ease_in_out"):
+        if easing not in EASING_FUNCTIONS:
             raise ValueError("unsupported easing")
 
         self.from_x = from_x
@@ -51,16 +81,7 @@ class Move:
                 return 1
             progress = active_ms / self.duration_ms
 
-        if self.easing == "ease_in":
-            progress *= progress
-        elif self.easing == "ease_out":
-            progress = 1 - (1 - progress) * (1 - progress)
-        elif self.easing == "ease_in_out":
-            if progress < 0.5:
-                progress = 2 * progress * progress
-            else:
-                progress = 1 - ((-2 * progress + 2) ** 2) / 2
-        return progress
+        return EASING_FUNCTIONS[self.easing](progress)
 
     def update(self, elapsed_ms):
         old_x, old_y = self.x, self.y

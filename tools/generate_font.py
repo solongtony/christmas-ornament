@@ -1,6 +1,6 @@
 """Generate a MicroPython bitmap font from a bundled TTF or OTF source.
 
-Example: .venv/bin/python tools/generate_font.py lobster 16
+Example: .venv/bin/python tools/generate_font.py lobster 18
 """
 
 import argparse

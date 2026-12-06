@@ -5,6 +5,6 @@ __pycache__/
 .ruff_cache/
 
 graphics/fonts/generated/
+assets/text/
 
 .vscode/
-assets/text/

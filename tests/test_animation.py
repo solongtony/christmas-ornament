@@ -1,7 +1,27 @@
 import pytest
 
-from ui.animation import AnimatedComponent, Move
+from ui.animation import (
+    AnimatedComponent,
+    Move,
+    ease_in,
+    ease_in_out,
+    ease_out,
+    linear,
+)
 from ui.drawing import Drawing
+
+
+@pytest.mark.parametrize(
+    ("easing_function", "expected"),
+    [
+        (linear, 0.25),
+        (ease_in, 0.0625),
+        (ease_out, 0.4375),
+        (ease_in_out, 0.125),
+    ],
+)
+def test_public_easing_functions(easing_function, expected):
+    assert easing_function(0.25) == pytest.approx(expected)
 
 
 @pytest.mark.parametrize(

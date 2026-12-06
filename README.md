@@ -195,8 +195,11 @@ Any `Component` can be wrapped in `AnimatedComponent`; its Canvas drawing
 operations are translated together. `Text` represents a text item, and
 `Drawing` can wrap a callback containing any combination of Canvas primitives.
 `Move` supports start/end offsets, duration, delay, easing, and repeat options.
-Easing controls how movement progresses between its start and end offsets over
-the animation duration:
+The `easing` string selects a public function from `ui.animation` and applies it
+to the normalized progress (0 to 1) before calculating each position. You can
+also call `ease_in`, `ease_out`, or `ease_in_out` directly for custom
+animations. Easing controls how movement progresses between its start and end
+offsets over the animation duration:
 
 - `linear` moves at a steady rate.
 - `ease_in` starts slowly and speeds up.
@@ -221,13 +224,13 @@ Scenes combine Canvas components, per-element animations, and transitions.
 
 Source font files and their licenses live in `assets/fonts/source/`. Generated
 font modules are grouped by family and requested size under
-`graphics/fonts/generated/`. Generate Lobster at 16 pixels with:
+`graphics/fonts/generated/`. Regenerate all app fonts with:
 
 ```bash
-make font
+make fonts
 ```
 
-Choose another family or size with:
+Generate one custom family and size with:
 
 ```bash
 make font FONT_FAMILY=<family> FONT_SIZE=<pixels>

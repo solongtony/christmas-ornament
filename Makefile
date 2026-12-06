@@ -1,4 +1,4 @@
-.PHONY: help test lint format desktop font upload run repl reset clean
+.PHONY: help test lint format desktop font fonts upload run repl reset clean
 
 # Project configuration
 PYTHON      ?= .venv/bin/python
@@ -20,7 +20,8 @@ help:
 	@echo "  make lint       Check code with Ruff"
 	@echo "  make format     Format code with Ruff"
 	@echo "  make desktop    Run desktop simulator"
-	@echo "  make font       Generate a font (FONT_FAMILY=lobster FONT_SIZE=16)"
+	@echo "  make fonts      Regenerate all fonts used by the app"
+	@echo "  make font       Generate one font (FONT_FAMILY=lobster FONT_SIZE=18)"
 	@echo
 	@echo "Hardware:"
 	@echo "  make upload     Copy application files to RP2350"
@@ -33,7 +34,7 @@ help:
 
 # Development
 
-test:
+test: fonts
 	$(PYTHON) -m pytest
 
 lint:
@@ -44,15 +45,18 @@ format:
 
 DESKTOP_SCALE ?= 1
 
-desktop:
+desktop: fonts
 	$(PYTHON) -m desktop.simulator --scale $(DESKTOP_SCALE)
 
 FONT_FAMILY ?= lobster
-FONT_SIZE ?= 16
+FONT_SIZE ?= 18
 FONT_VARIANT ?=
 
 font:
 	$(PYTHON) tools/generate_font.py $(FONT_FAMILY) $(FONT_SIZE) $(if $(FONT_VARIANT),--variant $(FONT_VARIANT),)
+
+fonts:
+	$(PYTHON) tools/generate_fonts.py
 
 # Hardware
 
@@ -65,7 +69,7 @@ mount:
 	# Mount the project, then use `make run`
 	$(MPREMOTE) mount .
 
-run:
+run: fonts
 	$(MPREMOTE) connect $(PORT) exec "import main"
 
 repl:

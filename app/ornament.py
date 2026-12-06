@@ -1,6 +1,10 @@
 """Assemble themed scenes into the ornament's looping playback sequence."""
 
-from app.christmas import ChristmasFamilyScene, ChristmasMessageScene
+from app.christmas import (
+    ChristmasFamilyScene,
+    ChristmasMessageScene,
+    ChristmasTreeScene,
+)
 from app.dedication import DedicationDateScene, DedicationMessageScene
 from app.hanukkah import HanukkahScene, StarOfDavidScene
 from ui.component import DynamicComponent
@@ -15,6 +19,7 @@ class Ornament(DynamicComponent):
                 DedicationDateScene(),
                 DedicationMessageScene(),
                 ChristmasMessageScene(),
+                ChristmasTreeScene(),
                 ChristmasFamilyScene(),
                 StarOfDavidScene(),
                 HanukkahScene(),
