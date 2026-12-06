@@ -1,3 +1,6 @@
+from graphics.font_renderer import draw_text
+
+
 class Canvas:
     def fill(self, color):
         """Fill the entire drawing surface."""
@@ -15,9 +18,13 @@ class Canvas:
         """Draw a rectangle."""
         raise NotImplementedError
 
-    def text(self, text, x, y, font=None, color=1):
-        """Draw text with its upper-left corner at (x, y)."""
+    def text(self, text, x, y, font=None, color=1, align="left"):
+        """Draw text at y and align it to x: left, center, or right."""
         raise NotImplementedError
+
+    def bitmap_text(self, text, x, y, font, color=1, align="left"):
+        """Draw a font_to_py bitmap font aligned to x at vertical position y."""
+        draw_text(self, text, x, y, font, color, align)
 
     def present(self):
         """Make the completed drawing visible on the display."""

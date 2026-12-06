@@ -28,4 +28,4 @@ class Screen:
         self.canvas.fill(0)
 
         for component in self.components:
-            component.render()
+            component.render(self.canvas)

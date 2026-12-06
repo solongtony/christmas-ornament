@@ -8,6 +8,7 @@ from graphics.ssd1306_canvas import SSD1306Canvas
 
 
 def main():
+    """The main entry point for the RP2350 with SSD1306 disaply."""
     i2c = I2C(0, sda=Pin(4), scl=Pin(5), freq=400_000)
 
     display = SSD1306_I2C(128, 64, i2c, chunk_size=128)

@@ -1,6 +1,12 @@
+from graphics.fonts.generated.cormorant_garamond.regular.size_12 import (
+    font as garamond,
+)
+from graphics.fonts.generated.lobster.size_16 import font as lobster
+from ui.animation import AnimatedComponent, Move
 from ui.border import AnimatedInsetBorder
 from ui.component import DynamicComponent
 from ui.screen import Screen
+from ui.text import Text
 
 
 class OrnamentScreen(Screen):
@@ -19,14 +25,22 @@ class OrnamentScreen(Screen):
                 interval_ms=500,
             )
         )
+        self.add(
+            AnimatedComponent(
+                Text("Merry Christmas", 64, 20, font=lobster, align="center"),
+                Move(to_x=140, duration_ms=4000, easing="ease_in_out"),
+            )
+        )
+        self.add(
+            AnimatedComponent(
+                Text("2026", 64, 40, font=garamond, align="center"),
+                Move(to_x=-100, duration_ms=4000, easing="ease_in_out"),
+            )
+        )
 
     def render(self):
-        # Border at 4th pixel top and bottom consumes one row of text.
-        # canvas.rect(x=3, y=3, width=120, height=56, color=1, fill=False)
         super().render()
 
-        self.canvas.text("Merry Christmas", 4, 2 * 8 + 4)
-        self.canvas.text("2026", 44, 4 * 8 + 4)
         self.canvas.present()
 
 

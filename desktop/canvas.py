@@ -1,12 +1,13 @@
 import pygame
 
 from graphics.canvas import Canvas
+from graphics.fonts.generated.lobster.size_16 import font as default_font
 
 
 class DesktopCanvas(Canvas):
     def __init__(self, surface):
         self.surface = surface
-        self.default_font = pygame.font.Font(None, 16)
+        self.default_font = default_font
 
     def _color(self, color):
         """
@@ -27,7 +28,10 @@ class DesktopCanvas(Canvas):
         self.surface.fill(self._color(color))
 
     def pixel(self, x, y, color):
-        self.surface.set_at((int(x), int(y)), self._color(color))
+        x = int(x)
+        y = int(y)
+        if 0 <= x < self.surface.get_width() and 0 <= y < self.surface.get_height():
+            self.surface.set_at((x, y), self._color(color))
 
     def line(self, x1, y1, x2, y2, color):
         pygame.draw.line(
@@ -42,13 +46,11 @@ class DesktopCanvas(Canvas):
             0 if fill else 1,
         )
 
-    def text(self, text, x, y, font=None, color=1):
+    def text(self, text, x, y, font=None, color=1, align="left"):
         if font is None:
             font = self.default_font
 
-        rendered = font.render(str(text), True, self._color(color))
-
-        self.surface.blit(rendered, (int(x), int(y)))
+        self.bitmap_text(text, x, y, font, color, align)
 
     def present(self):
         pygame.display.flip()

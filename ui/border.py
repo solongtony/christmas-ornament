@@ -14,8 +14,10 @@ class AnimatedInsetBorder(DynamicComponent):
         self.inset = min_inset
         self.elapsed_since_toggle_ms = 0
 
-    def render(self):
-        self.canvas.rect(
+    def render(self, canvas=None):
+        if canvas is None:
+            canvas = self.canvas
+        canvas.rect(
             x=self.inset,
             y=self.inset,
             width=self.width - 2 * self.inset,

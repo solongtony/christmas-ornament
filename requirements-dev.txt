@@ -2,3 +2,4 @@
 
 pytest
 ruff
+font_to_py==0.44.2

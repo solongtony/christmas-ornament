@@ -1,6 +1,6 @@
 class Component:
-    def render(self):
-        """The component should have a Canvas on which to render"""
+    def render(self, canvas):
+        """Draw the component using the supplied Canvas."""
         raise NotImplementedError
 
 

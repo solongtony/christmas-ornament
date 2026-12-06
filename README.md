@@ -86,8 +86,8 @@ source .venv/bin/activate
 Install the project dependencies:
 
 ```bash
-python -m pip install --upgrade pip
-python -m pip install -r requirements-dev.txt
+.venv/bin/python -m pip install --cache-dir .venv/pip-cache --upgrade pip
+.venv/bin/python -m pip install --cache-dir .venv/pip-cache -r requirements-dev.txt
 ```
 
 The development requirements include the application dependencies and development tools.
@@ -150,6 +150,46 @@ The simulator uses Pygame to display the application in a desktop window. It is 
 
 The desktop simulator and MCU application use the same application and UI code.
 
+### UI animations
+
+Any `Component` can be wrapped in `AnimatedComponent`; its Canvas drawing
+operations are translated together. `Text` represents a text item, and
+`Drawing` can wrap a callback containing any combination of Canvas primitives.
+`Move` supports start/end offsets, duration, delay, easing, and repeat options.
+For example, move an item upward and off the 64-pixel screen like this:
+
+```python
+AnimatedComponent(
+    Text("Credits", 64, 40, align="center"),
+    Move(to_y=-80, duration_ms=3000, easing="ease_in_out"),
+)
+```
+
+The ornament screen currently moves its top text to the right and bottom text
+to the left. See `ui/animation.py`, `ui/text.py`, and `ui/drawing.py` for the
+animation and component APIs.
+
+### Bitmap fonts
+
+Source font files and their licenses live in `assets/fonts/source/`. Generated
+font modules are grouped by family and requested size under
+`graphics/fonts/generated/`. Generate Lobster at 16 pixels with:
+
+```bash
+make font
+```
+
+Choose another family or size with:
+
+```bash
+make font FONT_FAMILY=<family> FONT_SIZE=<pixels>
+```
+
+The conversion tool generates printable ASCII and is only needed on the
+development computer; the generated Python module is used by both the Pygame
+and SSD1306 Canvas implementations. See
+[`assets/fonts/README.md`](assets/fonts/README.md) for the workflow details.
+
 ## Microcontroller Development
 
 The target hardware is an RP2350-based development board running MicroPython, with an SSD1306 OLED display.
@@ -165,7 +205,8 @@ The intended startup sequence is:
 
 The SSD1306 driver includes modified I2C transfer handling to send framebuffer data in chunks, avoiding transfer timeouts with the display.
 
-The MCU-specific Canvas implementation and complete deployment workflow are still in progress.
+The SSD1306 Canvas implementation is in place. The complete deployment workflow
+is still in progress.
 
 ### Connecting to the device
 

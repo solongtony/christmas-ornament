@@ -1,4 +1,4 @@
-.PHONY: help test lint format desktop upload run repl reset clean
+.PHONY: help test lint format desktop font upload run repl reset clean
 
 # Project configuration
 PYTHON      ?= .venv/bin/python
@@ -20,6 +20,7 @@ help:
 	@echo "  make lint       Check code with Ruff"
 	@echo "  make format     Format code with Ruff"
 	@echo "  make desktop    Run desktop simulator"
+	@echo "  make font       Generate a font (FONT_FAMILY=lobster FONT_SIZE=16)"
 	@echo
 	@echo "Hardware:"
 	@echo "  make upload     Copy application files to RP2350"
@@ -43,6 +44,13 @@ format:
 
 desktop:
 	$(PYTHON) -m desktop.simulator
+
+FONT_FAMILY ?= lobster
+FONT_SIZE ?= 16
+FONT_VARIANT ?=
+
+font:
+	$(PYTHON) tools/generate_font.py $(FONT_FAMILY) $(FONT_SIZE) $(if $(FONT_VARIANT),--variant $(FONT_VARIANT),)
 
 # Hardware
 
