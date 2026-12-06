@@ -5,19 +5,18 @@ from graphics.fonts.generated.lobster.size_16 import font as lobster
 from ui.animation import AnimatedComponent, Move
 from ui.border import AnimatedInsetBorder
 from ui.component import DynamicComponent
-from ui.screen import Screen
+from ui.scene import Scene
+from ui.scene_manager import SceneManager
 from ui.text import Text
 
 
-class OrnamentScreen(Screen):
+class OrnamentScene(Scene):
     """The physical screen is 128x64"""
 
-    def __init__(self, canvas):
-        super().__init__(canvas)
-        self.canvas = canvas
+    def __init__(self):
+        super().__init__()
         self.add(
             AnimatedInsetBorder(
-                canvas,
                 width=128,
                 height=64,
                 min_inset=0,
@@ -38,18 +37,15 @@ class OrnamentScreen(Screen):
             )
         )
 
-    def render(self):
-        super().render()
-
-        self.canvas.present()
-
-
 class Ornament(DynamicComponent):
     def __init__(self, canvas):
-        self.screen = OrnamentScreen(canvas)
+        self.scene_manager = SceneManager(canvas, OrnamentScene())
 
     def update(self, elapsed_ms):
-        return self.screen.update(elapsed_ms)
+        return self.scene_manager.update(elapsed_ms)
 
     def render(self):
-        self.screen.render()
+        self.scene_manager.render()
+
+    def show_scene(self, scene, transition=None):
+        self.scene_manager.show(scene, transition)

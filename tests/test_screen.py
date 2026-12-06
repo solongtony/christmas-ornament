@@ -1,4 +1,5 @@
 from ui.component import Component, DynamicComponent
+from ui.scene import Scene
 from ui.screen import Screen
 
 
@@ -17,29 +18,40 @@ class DynamicItem(StaticItem, DynamicComponent):
         return self.name == "changed"
 
 
-def test_screen_clears_then_renders_components_in_add_order(recording_canvas):
+def test_scene_renders_components_in_add_order(recording_canvas):
     events = []
-    screen = Screen(recording_canvas)
-    screen.add(StaticItem("first", events))
-    screen.add(StaticItem("second", events))
+    scene = Scene()
+    scene.add(StaticItem("first", events))
+    scene.add(StaticItem("second", events))
 
-    screen.render()
+    scene.render(recording_canvas)
 
-    assert recording_canvas.calls == [("fill", 0)]
+    assert recording_canvas.calls == []
     assert events == [("render", "first"), ("render", "second")]
 
 
-def test_screen_updates_only_dynamic_components_and_reports_changes(
+def test_scene_updates_only_dynamic_components_and_reports_changes(
     recording_canvas,
 ):
     events = []
-    screen = Screen(recording_canvas)
-    screen.add(StaticItem("static", events))
-    screen.add(DynamicItem("unchanged", events))
-    screen.add(DynamicItem("changed", events))
+    scene = Scene()
+    scene.add(StaticItem("static", events))
+    scene.add(DynamicItem("unchanged", events))
+    scene.add(DynamicItem("changed", events))
 
-    assert screen.update(17)
+    assert scene.update(17)
     assert events == [
         ("update", "unchanged", 17),
         ("update", "changed", 17),
     ]
+
+
+def test_legacy_screen_import_still_clears_its_canvas(recording_canvas):
+    screen = Screen(recording_canvas)
+    events = []
+    screen.add(StaticItem("legacy", events))
+
+    screen.render()
+
+    assert recording_canvas.calls == [("fill", 0)]
+    assert events == [("render", "legacy")]

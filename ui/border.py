@@ -3,9 +3,8 @@ from ui.component import DynamicComponent
 
 class AnimatedInsetBorder(DynamicComponent):
     def __init__(
-        self, canvas, width, height, min_inset=0, max_inset=1, interval_ms=500
+        self, width, height, min_inset=0, max_inset=1, interval_ms=500
     ):
-        self.canvas = canvas
         self.width = width
         self.height = height
         self.min_inset = min_inset
@@ -14,9 +13,7 @@ class AnimatedInsetBorder(DynamicComponent):
         self.inset = min_inset
         self.elapsed_since_toggle_ms = 0
 
-    def render(self, canvas=None):
-        if canvas is None:
-            canvas = self.canvas
+    def render(self, canvas):
         canvas.rect(
             x=self.inset,
             y=self.inset,

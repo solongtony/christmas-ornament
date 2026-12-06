@@ -5,8 +5,11 @@ from graphics.fonts.generated.lobster.size_16 import font as default_font
 
 
 class DesktopCanvas(Canvas):
-    def __init__(self, surface):
+    def __init__(self, surface, display_surface=None):
         self.surface = surface
+        self.display_surface = (
+            surface if display_surface is None else display_surface
+        )
         self.default_font = default_font
 
     def _color(self, color):
@@ -53,4 +56,10 @@ class DesktopCanvas(Canvas):
         self.bitmap_text(text, x, y, font, color, align)
 
     def present(self):
+        if self.display_surface is not self.surface:
+            pygame.transform.scale(
+                self.surface,
+                self.display_surface.get_size(),
+                self.display_surface,
+            )
         pygame.display.flip()

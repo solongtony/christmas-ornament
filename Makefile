@@ -42,8 +42,10 @@ lint:
 format:
 	.venv/bin/ruff format .
 
+DESKTOP_SCALE ?= 1
+
 desktop:
-	$(PYTHON) -m desktop.simulator
+	$(PYTHON) -m desktop.simulator --scale $(DESKTOP_SCALE)
 
 FONT_FAMILY ?= lobster
 FONT_SIZE ?= 16

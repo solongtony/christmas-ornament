@@ -146,11 +146,36 @@ Run the desktop version:
 make desktop
 ```
 
+Set an integer scale factor to enlarge the simulator while keeping its logical
+128×64 drawing coordinates. For example, scale 2 makes each logical pixel a
+2×2 square in a 256×128 window:
+
+```bash
+make desktop DESKTOP_SCALE=2
+```
+
+The simulator can also be launched directly with `--scale 2`.
+
 The simulator uses Pygame to display the application in a desktop window. It is intended to provide a convenient development and debugging environment without requiring the physical device.
 
 The desktop simulator and MCU application use the same application and UI code.
 
 ### UI animations
+
+`Scene` groups the components for one view. `SceneManager` owns the active
+scene, updates it, and draws it to the Canvas. It can switch immediately or
+coordinate a `Transition`:
+
+```python
+scene_manager.show(
+    next_scene,
+    transition=CoverReveal(width=128, height=64, duration_ms=500),
+)
+```
+
+Transitions render over the current scene and reuse the Canvas and its existing
+framebuffer. The built-in `CoverReveal` covers the outgoing scene, switches
+scenes, then retracts to reveal the incoming scene.
 
 Any `Component` can be wrapped in `AnimatedComponent`; its Canvas drawing
 operations are translated together. `Text` represents a text item, and
@@ -173,9 +198,10 @@ AnimatedComponent(
 )
 ```
 
-The ornament screen currently moves its top text to the right and bottom text
-to the left. See `ui/animation.py`, `ui/text.py`, and `ui/drawing.py` for the
-animation and component APIs.
+The ornament scene currently moves its top text to the right and bottom text
+to the left. See `ui/scene.py`, `ui/scene_manager.py`, `ui/transition.py`,
+`ui/animation.py`, `ui/text.py`, and `ui/drawing.py` for the scene and animation
+APIs.
 
 ### Bitmap fonts
 
