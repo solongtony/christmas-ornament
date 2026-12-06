@@ -156,6 +156,14 @@ Any `Component` can be wrapped in `AnimatedComponent`; its Canvas drawing
 operations are translated together. `Text` represents a text item, and
 `Drawing` can wrap a callback containing any combination of Canvas primitives.
 `Move` supports start/end offsets, duration, delay, easing, and repeat options.
+Easing controls how movement progresses between its start and end offsets over
+the animation duration:
+
+- `linear` moves at a steady rate.
+- `ease_in` starts slowly and speeds up.
+- `ease_out` starts quickly and slows down near the end.
+- `ease_in_out` starts and ends slowly, moving fastest around the midpoint.
+
 For example, move an item upward and off the 64-pixel screen like this:
 
 ```python
