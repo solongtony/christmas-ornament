@@ -7,9 +7,7 @@ from graphics.fonts.generated.lobster.size_16 import font as default_font
 class DesktopCanvas(Canvas):
     def __init__(self, surface, display_surface=None):
         self.surface = surface
-        self.display_surface = (
-            surface if display_surface is None else display_surface
-        )
+        self.display_surface = surface if display_surface is None else display_surface
         self.default_font = default_font
 
     def _color(self, color):

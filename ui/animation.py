@@ -70,6 +70,49 @@ class Move:
         self.y = self.from_y + (self.to_y - self.from_y) * progress
         return old_x != self.x or old_y != self.y
 
+    def reset(self):
+        self.elapsed_ms = 0
+        self.x, self.y = self.from_x, self.from_y
+        self.finished = False
+
+
+class Scale:
+    """Interpolate a component scale through ``(time_ms, scale)`` keyframes."""
+
+    def __init__(self, keyframes):
+        if len(keyframes) < 2 or keyframes[0][0] != 0:
+            raise ValueError("scale keyframes must start at time zero")
+        if any(time < 0 or scale <= 0 for time, scale in keyframes):
+            raise ValueError("keyframe times and scales must be positive")
+        for index in range(1, len(keyframes)):
+            if keyframes[index - 1][0] >= keyframes[index][0]:
+                raise ValueError("scale keyframe times must increase")
+        self.keyframes = tuple(keyframes)
+        self.duration_ms = keyframes[-1][0]
+        self.elapsed_ms = 0
+        self.scale = keyframes[0][1]
+        self.finished = False
+
+    def update(self, elapsed_ms):
+        old_scale = self.scale
+        self.elapsed_ms = min(self.duration_ms, self.elapsed_ms + elapsed_ms)
+        for (start_time, start_scale), (end_time, end_scale) in zip(
+            self.keyframes, self.keyframes[1:]
+        ):
+            if self.elapsed_ms <= end_time:
+                progress = (self.elapsed_ms - start_time) / (end_time - start_time)
+                self.scale = start_scale + (end_scale - start_scale) * progress
+                break
+        else:
+            self.scale = self.keyframes[-1][1]
+        self.finished = self.elapsed_ms >= self.duration_ms
+        return old_scale != self.scale
+
+    def reset(self):
+        self.elapsed_ms = 0
+        self.scale = self.keyframes[0][1]
+        self.finished = False
+
 
 class _TranslatedCanvas:
     """Apply a component's animation offset to its Canvas operations."""
@@ -111,6 +154,47 @@ class _TranslatedCanvas:
         self._canvas.present()
 
 
+class _ScaledCanvas:
+    """Scale Canvas coordinates around the logical display center."""
+
+    def __init__(self, canvas, scale, center_x=64, center_y=32):
+        self._canvas = canvas
+        self._scale = scale
+        self._cx = center_x
+        self._cy = center_y
+
+    def _point(self, x, y):
+        return (
+            round(self._cx + (x - self._cx) * self._scale),
+            round(self._cy + (y - self._cy) * self._scale),
+        )
+
+    def fill(self, color):
+        self._canvas.fill(color)
+
+    def pixel(self, x, y, color):
+        x, y = self._point(x, y)
+        self._canvas.pixel(x, y, color)
+
+    def line(self, x1, y1, x2, y2, color):
+        x1, y1 = self._point(x1, y1)
+        x2, y2 = self._point(x2, y2)
+        self._canvas.line(x1, y1, x2, y2, color)
+
+    def rect(self, x, y, width, height, color, fill=True):
+        x, y = self._point(x, y)
+        self._canvas.rect(
+            x, y, round(width * self._scale), round(height * self._scale), color, fill
+        )
+
+    def text(self, text, x, y, font=None, color=1, align="left"):
+        x, y = self._point(x, y)
+        self._canvas.text(text, x, y, font=font, color=color, align=align)
+
+    def present(self):
+        self._canvas.present()
+
+
 class AnimatedComponent(DynamicComponent):
     """Animate any component by translating its Canvas operations."""
 
@@ -129,5 +213,19 @@ class AnimatedComponent(DynamicComponent):
         return changed
 
     def render(self, canvas):
-        translated = _TranslatedCanvas(canvas, self.animation.x, self.animation.y)
-        self.component.render(translated)
+        if isinstance(self.animation, Move):
+            canvas = _TranslatedCanvas(canvas, self.animation.x, self.animation.y)
+        elif isinstance(self.animation, Scale):
+            canvas = _ScaledCanvas(
+                canvas,
+                self.animation.scale,
+                getattr(self.animation, "center_x", 64),
+                getattr(self.animation, "center_y", 32),
+            )
+        self.component.render(canvas)
+
+    def restart(self):
+        if hasattr(self.animation, "reset"):
+            self.animation.reset()
+        if hasattr(self.component, "restart"):
+            self.component.restart()

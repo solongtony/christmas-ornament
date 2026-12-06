@@ -37,11 +37,15 @@ def test_desktop_and_ssd1306_canvas_render_same_aligned_glyphs(tiny_font):
     desktop.text("AB", 5, 0, font=tiny_font, align="center")
     ssd1306.text("AB", 5, 0, font=tiny_font, align="center")
 
-    assert white_pixels(surface) == display.pixels == {
-        (4, 0),
-        (5, 1),
-        (6, 0),
-    }
+    assert (
+        white_pixels(surface)
+        == display.pixels
+        == {
+            (4, 0),
+            (5, 1),
+            (6, 0),
+        }
+    )
 
 
 def test_text_outside_canvas_is_clipped_by_both_backends(tiny_font):

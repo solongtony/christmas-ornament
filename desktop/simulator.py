@@ -28,11 +28,7 @@ def main():
     display_surface = pygame.display.set_mode(
         (logical_size[0] * args.scale, logical_size[1] * args.scale)
     )
-    surface = (
-        display_surface
-        if args.scale == 1
-        else pygame.Surface(logical_size)
-    )
+    surface = display_surface if args.scale == 1 else pygame.Surface(logical_size)
     pygame.display.set_caption("Christmas Ornament")
 
     canvas = DesktopCanvas(surface, display_surface)

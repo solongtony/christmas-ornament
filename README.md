@@ -162,14 +162,28 @@ The desktop simulator and MCU application use the same application and UI code.
 
 ### UI animations
 
-`Scene` groups the components for one view. `SceneManager` owns the active
-scene, updates it, and draws it to the Canvas. It can switch immediately or
-coordinate a `Transition`:
+`Scene` groups the components for one view. `SceneManager` owns an ordered list
+of scenes, updates the active scene, and draws it to the Canvas. It loops the
+list by default; set `loop=False` to stop after the last scene. Give each scene
+a `duration_ms` to have the manager advance it automatically. It can also
+switch immediately or coordinate a `Transition`:
 
 ```python
 scene_manager.show(
     next_scene,
     transition=CoverReveal(width=128, height=64, duration_ms=500),
+)
+```
+
+For example, initialize it with a looping list using
+`SceneManager(canvas, [WelcomeScene(), CreditsScene()])`. To apply the same
+transition automatically between each scene, provide a factory:
+
+```python
+SceneManager(
+    canvas,
+    [WelcomeScene(), CreditsScene()],
+    transition_factory=lambda: CoverReveal(width=128, height=64),
 )
 ```
 
@@ -198,10 +212,10 @@ AnimatedComponent(
 )
 ```
 
-The ornament scene currently moves its top text to the right and bottom text
-to the left. See `ui/scene.py`, `ui/scene_manager.py`, `ui/transition.py`,
-`ui/animation.py`, `ui/text.py`, and `ui/drawing.py` for the scene and animation
-APIs.
+Scenes combine Canvas components, per-element animations, and transitions.
+`SceneManager` controls their timing and sequence. See `ui/scene.py`,
+`ui/scene_manager.py`, `ui/transition.py`, `ui/animation.py`, `ui/text.py`, and
+`ui/drawing.py` for these APIs.
 
 ### Bitmap fonts
 

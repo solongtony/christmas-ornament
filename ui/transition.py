@@ -33,6 +33,7 @@ class CoverReveal(Transition):
         self.easing = easing
         self.phase = "cover"
         self.motion = Move(to_x=1, duration_ms=duration_ms, easing=easing)
+
     def update(self, elapsed_ms):
         changed = self.motion.update(elapsed_ms)
         self.curtain.progress = self.motion.x

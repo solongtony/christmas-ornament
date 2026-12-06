@@ -1,8 +1,10 @@
 import pytest
 
+from ui.animation import AnimatedComponent, Move
 from ui.component import Component, DynamicComponent
 from ui.scene import Scene
 from ui.scene_manager import SceneManager
+from ui.text import Text
 from ui.transition import CoverReveal
 
 
@@ -85,7 +87,7 @@ def test_scene_manager_rejects_overlapping_transitions(recording_canvas):
 
 
 def test_scene_manager_rejects_non_scene_values(recording_canvas):
-    with pytest.raises(TypeError, match="initial_scene"):
+    with pytest.raises(TypeError, match="scenes"):
         SceneManager(recording_canvas, object())
 
     manager = SceneManager(recording_canvas, Scene())
@@ -96,7 +98,7 @@ def test_scene_manager_rejects_non_scene_values(recording_canvas):
         manager.show(Scene(), transition=object())
 
 
-def test_scene_manager_updates_active_scene_during_transition(recording_canvas):
+def test_scene_manager_freezes_scenes_during_transition(recording_canvas):
     class UpdatingScene(Scene, DynamicComponent):
         def __init__(self):
             super().__init__()
@@ -111,6 +113,60 @@ def test_scene_manager_updates_active_scene_during_transition(recording_canvas):
     manager = SceneManager(recording_canvas, first)
     manager.show(second, CoverReveal(width=10, height=6, duration_ms=50))
 
-    manager.update(50)
+    manager.update(25)
     assert first.elapsed == 0
-    assert second.elapsed == 50
+    assert second.elapsed == 0
+
+    manager.update(25)
+    assert first.elapsed == 0
+    assert second.elapsed == 0
+
+
+def test_scene_sequence_loops_and_restarts_each_scene(recording_canvas):
+    first = Scene(duration_ms=10)
+    first_animation = AnimatedComponent(Text("A", 0, 0), Move(to_x=5))
+    first.add(first_animation)
+    second = Scene(duration_ms=20)
+    manager = SceneManager(recording_canvas, [first, second])
+
+    manager.update(10)
+    assert manager.current_scene is second
+    assert first.finished
+
+    manager.update(20)
+    assert manager.current_scene is first
+    assert first.elapsed_ms == 0
+    assert not first.finished
+    assert first_animation.animation.x == 0
+
+
+def test_single_scene_loop_can_transition_and_replay(recording_canvas):
+    scene = Scene(duration_ms=10)
+    animated = AnimatedComponent(Text("A", 0, 0), Move(to_x=5))
+    scene.add(animated)
+    manager = SceneManager(
+        recording_canvas,
+        [scene],
+        loop=True,
+        transition_factory=lambda: CoverReveal(width=10, height=6, duration_ms=10),
+    )
+
+    manager.update(10)
+    assert manager.transition is not None
+    manager.update(10)
+
+    assert manager.current_scene is scene
+    assert manager.transition is not None
+    assert scene.elapsed_ms == 0
+    assert not scene.finished
+    assert animated.animation.x == 0
+
+
+def test_non_looping_sequence_stops_after_last_scene(recording_canvas):
+    scene = Scene(duration_ms=10)
+    manager = SceneManager(recording_canvas, [scene], loop=False)
+
+    assert manager.update(10)
+    assert manager.finished
+    assert not manager.update(10)
+    assert manager.current_scene is scene
